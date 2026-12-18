@@ -92,9 +92,20 @@ function scheduleReconnect(reason) {
 function handleServerMessage(currentBot, message) {
   if (bot !== currentBot) return;
 
-  const clean = String(message || "")
-    .replace(/§[0-9a-fk-or]/gi, "")
-    .toLowerCase();
+  const originalMessage = String(message || "").replace(/§[0-9a-fk-or]/gi, "").trim();
+  if (originalMessage) console.log(`[SERVER] ${originalMessage}`);
+  const clean = originalMessage.toLowerCase();
+
+  // Detectar confirmaciones y errores de autenticación enviados por el servidor.
+  if (/successfully registered|registration successful|registered successfully|account created|registro exitoso|registrado correctamente|cuenta creada/.test(clean)) {
+    console.log("[AUTH] El servidor confirmó el registro.");
+  }
+  if (/successfully logged|logged in successfully|login successful|you are now logged|inicio de sesi[oó]n exitoso|has iniciado sesi[oó]n|logueado correctamente|sesión iniciada/.test(clean)) {
+    console.log("[AUTH] El servidor confirmó el inicio de sesión.");
+  }
+  if (/incorrect password|wrong password|invalid password|contrase[nñ]a incorrecta|contrase[nñ]a inv[aá]lida/.test(clean)) {
+    console.error("[AUTH] El servidor rechazó la contraseña.");
+  }
 
   // Si el servidor confirma que ya existe, autenticar en lugar de registrarla.
   const alreadyRegistered =
